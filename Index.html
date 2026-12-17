@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klinik Contoh — Pembantu AI</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 720px;
+      height: 100%;
+      max-height: 860px;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .header-title h1 {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .header-title p {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .disclaimer-bar {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 12px;
+      padding: 8px 16px;
+      text-align: center;
+      border-bottom: 1px solid #fecaca;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .typing {
+      margin: 0 18px 8px;
+      align-self: flex-start;
+      background: #ffffff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-style: italic;
+      display: none;
+    }
+
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px 4px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+    }
+
+    .chip {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #99f6e4;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .chip:hover {
+      background: #ccfbf1;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px 16px;
+      background: #ffffff;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14.5px;
+      line-height: 1.4;
+      max-height: 120px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .send-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      height: 44px;
+    }
+
+    .send-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .send-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 0; }
+      .chat-container {
+        border-radius: 0;
+        max-height: 100dvh;
+        border: none;
+      }
+      .msg { max-width: 88%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="header">
+      <div class="header-left">
+        <div class="avatar">+</div>
+        <div class="header-title">
+          <h1>Klinik Contoh</h1>
+          <p>Pembantu AI · Balas pantas berdasarkan FAQ rasmi</p>
+        </div>
+      </div>
+      <button class="reset-btn" onclick="resetChat()">Chat Baru</button>
+    </div>
+
+    <div class="disclaimer-bar">
+      Pembantu AI tidak memberi diagnosis atau cadangan ubat. Jika kecemasan, hubungi <strong>999</strong> segera.
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="typing" id="typingIndicator">Pembantu AI sedang menaip...</div>
+
+    <div class="quick-replies" id="quickReplies">
+      <button class="chip" onclick="sendQuick('Berapa harga konsultasi doktor?')">Harga konsultasi</button>
+      <button class="chip" onclick="sendQuick('Bila waktu operasi klinik?')">Waktu operasi</button>
+      <button class="chip" onclick="sendQuick('Ada diskaun untuk medical checkup kumpulan?')">Diskaun kumpulan</button>
+      <button class="chip" onclick="sendQuick('Saya nak buat temu janji')">Buat temu janji</button>
+    </div>
+
+    <div class="input-area">
+      <textarea
+        id="userInput"
+        rows="1"
+        placeholder="Tanya soalan anda di sini (BM / English / Manglish)..."
+        onkeydown="handleKeyDown(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">Hantar</button>
+    </div>
+  </div>
+
+  <script>
+    const WELCOME_MSG =
+      'Hai! Saya pembantu AI Klinik Contoh. Anda boleh tanya tentang harga servis, waktu operasi, medical checkup, atau terus buat temu janji di sini. Apa yang boleh saya bantu hari ini?';
+
+    let chatHistory = [];
+    let isBusy = false;
+
+    const messagesEl = document.getElementById('messages');
+    const typingEl = document.getElementById('typingIndicator');
+    const inputEl = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatSafeHtml(text) {
+      const escaped = escapeHtml(text);
+      return escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    function appendMessage(role, text) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+      div.innerHTML = formatSafeHtml(text);
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function setLoading(loading) {
+      isBusy = loading;
+      sendBtn.disabled = loading;
+      inputEl.disabled = loading;
+      typingEl.style.display = loading ? 'block' : 'none';
+      if (loading) {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+    }
+
+    function sendQuick(text) {
+      if (isBusy) return;
+      inputEl.value = text;
+      sendMessage();
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function sendMessage() {
+      if (isBusy) return;
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      appendMessage('user', text);
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+
+      // Semakan keselamatan jika fail dibuka secara lokal (file://) dan bukan melalui /exec
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        appendMessage(
+          'bot',
+          'Nota: Anda sedang membuka fail lokal di komputer. Sila buka pautan Web App (/exec) daripada Google Apps Script untuk berbual dengan AI.'
+        );
+        return;
+      }
+
+      setLoading(true);
+      const historySnapshot = chatHistory.slice();
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          setLoading(false);
+          const botReply = (res && res.reply) ? res.reply : 'Maaf, tiada jawapan diterima.';
+          appendMessage('bot', botReply);
+          chatHistory.push({ role: 'user', text: text });
+          chatHistory.push({ role: 'model', text: botReply });
+          inputEl.focus();
+        })
+        .withFailureHandler(function (err) {
+          setLoading(false);
+          appendMessage('bot', 'Maaf, sambungan ke pelayan terganggu. Sila cuba lagi ya.');
+          console.error(err);
+          inputEl.focus();
+        })
+        .processChat(text, historySnapshot);
+    }
+
+    function resetChat() {
+      if (isBusy) return;
+      chatHistory = [];
+      messagesEl.innerHTML = '';
+      typingEl.style.display = 'none';
+      appendMessage('bot', WELCOME_MSG);
+      inputEl.focus();
+    }
+
+    appendMessage('bot', WELCOME_MSG);
+  </script>
+</body>
+</html>
