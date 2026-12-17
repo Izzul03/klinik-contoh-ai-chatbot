@@ -7,7 +7,7 @@ Chatbot AI untuk **Klinik Contoh** yang dibina menggunakan **Google Apps Script*
 ## Pautan Penting
 - **Pautan Chatbot (Aktif ≥ 7 hari):** https://script.google.com/macros/s/AKfycbyxZ1ngRfW5h6n4_SoIAAY-Hcb7scz54l9phj6B2_xLdnmOKks24QFEb4wUpdZmq0EtKA/exec
 - **Salinan Google Sheet (Akses Viewer):** [Klinik Contoh - Data Assessment](https://docs.google.com/spreadsheets/d/12Rdw8w_fpov_FuSpmANkZtPuV_jUV4L5TysJOqPTzA0/edit)
-- **Video Demo (≤ 3 minit):** `[Tampal pautan video demo anda di sini]`
+- **Video Demo (≤ 3 minit):** https://drive.google.com/file/d/1FJ152zur2oWlDz5uwRuFP4Bnjeg4beig/view?usp=drive_link
 
 ---
 
